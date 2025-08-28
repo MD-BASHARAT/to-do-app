@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>To-Do List with Clock, Deadlines & Calendar</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
+
+    /* Full background with blur */
+    body, html {
+      height: 100%;
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      flex-direction: row;
+      padding-top: 20px;
+    }
+
+    /* Overlay */
+    .blur-overlay {
+      position: fixed;
+      inset: 0;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.15);
+      z-index: 0;
+    }
+
+    /* Clock Styles */
+    #clock {
+      color: #db0808;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-shadow: 0 1px 5px rgba(0,0,0,0.6);
+      user-select:none;
+      font-family: 'Roboto', sans-serif;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    /* Container */
+    .main-container {
+      display: flex;
+      gap: 30px;
+      position: relative;
+      z-index: 1;
+      align-items: flex-start;
+    }
+
+    .todo-container {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 25px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      width: 400px;
+      padding: 25px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1 {
+      text-align: center;
+      color: #000000;
+      letter-spacing: 3px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      text-shadow: 0 1px 5px rgba(0,0,0,0.3);
+      user-select:none;
+    }
+
+    input[type="text"], input[type="number"], select {
+      padding: 10px;
+      border-radius: 20px;
+      border: 2px solid rgba(70, 19, 224, 0.5);
+      background: transparent;
+      color: #000000;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 15px;
+    }
+    input::placeholder { color: rgba(0, 0, 0, 0.7); }
+
+    .btn-group {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    button {
+      cursor: pointer;
+      padding: 12px 0;
+      border-radius: 25px;
+      font-weight: 700;
+      font-size: 16px;
+      flex: 1;
+      margin: 0 6px;
+      border: none;
+      color: #ffffff;
+      background: rgba(33, 150, 243, 0.9);
+      box-shadow: 0 6px 15px rgba(33,150,243,0.5);
+      transition: 0.3s;
+    }
+    button:hover { background: rgba(25,118,210,0.9); }
+    #clearTasksBtn { background: rgba(244,67,54,0.8); }
+    #clearTasksBtn:hover { background: rgba(211,47,47,0.9); }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      max-height: 300px;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: rgba(33,150,243,0.7);
+      border-radius: 15px;
+      color: rgb(255, 255, 255);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    li.completed { text-decoration: line-through; background: rgba(117,117,117,0.6); }
+    li.overdue { background: rgba(244,67,54,0.7); }
+    li.upcoming { background: rgba(255,193,7,0.7); }
+    .task-icons button {
+      background: transparent;
+      border: none;
+      color: black;
+      cursor: pointer;
+      font-size: 16px;
+      margin-left: 5px;
+    }
+
+    .task-counter {
+      color: #041d28;
+      font-weight: 600;
+      text-align: center;
+      margin-top: 10px;
+      user-select:none;
+    }
+
+    /* Calendar */
+    .calendar {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 25px;
+      box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+      padding: 20px;
+      backdrop-filter: blur(8px);
+      min-width: 300px;
+    }
+    .calendar-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+    .calendar-header button {
+      background: rgba(255,255,255,0.3);
+      border: none;
+      color: #000000;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .calendar-header h3 { color: #000000; }
+    table { width: 100%; text-align: center; color: #000000; border-collapse: collapse; }
+    th, td { padding: 8px; }
+    td { border-radius: 50%; transition: 0.3s; cursor: pointer; }
+    td.today { background: rgba(255,255,255,0.4); }
+    td:hover { background: rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body>
+  <div class="blur-overlay"></div>
+
+  <div class="main-container">
+    <!-- Todo -->
+    <div class="todo-container">
+      <div id="clock"></div>
+      <h1>Tasks</h1>
+      <input type="text" id="taskInput" placeholder="Add a new task..." autocomplete="off"/>
+      <div>
+        <input type="number" id="taskHour" placeholder="HH" min="1" max="12">
+        <input type="number" id="taskMinute" placeholder="MM" min="0" max="59">
+        <select id="taskAmPm"><option>AM</option><option>PM</option></select>
+      </div>
+      <div class="btn-group">
+        <button id="addTaskBtn">Add Task</button>
+        <button id="clearTasksBtn">Clear All</button>
+      </div>
+      <ul id="taskList"></ul>
+      <div class="task-counter"></div>
+    </div>
+
+    <!-- Calendar -->
+    <div class="calendar">
+      <div class="calendar-header">
+        <button onclick="prevMonth()">◀</button>
+        <h3 id="monthYear"></h3>
+        <button onclick="nextMonth()">▶</button>
+      </div>
+      <table id="calendarTable"></table>
+    </div>
+  </div>
+
+  <script>
+    // === Clock ===
+    function updateClock(){
+      const el=document.getElementById('clock');
+      const now=new Date();
+      let h=now.getHours(), m=now.getMinutes(), s=now.getSeconds();
+      const ampm=h>=12?"PM":"AM"; h=h%12||12;
+      el.textContent=`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")} ${ampm}`;
+    }
+    setInterval(updateClock,1000);updateClock();
+
+    // === Todo with deadlines ===
+    let tasks=JSON.parse(localStorage.getItem('tasks'))||[];
+    const taskList=document.getElementById('taskList');
+    const taskCounter=document.querySelector('.task-counter');
+
+    function renderTasks(){
+      taskList.innerHTML="";
+      tasks.forEach((t,i)=>{
+        const li=document.createElement("li");
+        li.className=t.completed?"completed":"";
+        li.textContent=t.text;
+
+        // if deadline
+        if(t.deadline){
+          const timeDiv=document.createElement("div");
+          timeDiv.style.marginLeft="10px";
+          timeDiv.textContent="⏰ "+t.displayTime;
+          li.appendChild(timeDiv);
+          if(!t.completed){
+            const now=new Date();
+            const mins=now.getHours()*60+now.getMinutes();
+            if(mins>=t.deadline && !t.alerted){
+              alert(`⚠️ Task "${t.text}" deadline reached!`);
+              t.alerted=true;
+            }
+            if(mins>=t.deadline) li.classList.add("overdue");
+            else if(mins>=t.deadline-10) li.classList.add("upcoming");
+          }
+        }
+
+        li.addEventListener("click",()=>toggleComplete(i));
+        const icons=document.createElement("div");icons.className="task-icons";
+        const edit=document.createElement("button"); edit.textContent="✏️";
+        edit.onclick=e=>{e.stopPropagation();editTask(i)};
+        const del=document.createElement("button"); del.textContent="🗑️";
+        del.onclick=e=>{e.stopPropagation();deleteTask(i)};
+        icons.appendChild(edit);icons.appendChild(del);
+        li.appendChild(icons);
+        taskList.appendChild(li);
+      });
+      updateCounter(); saveTasks();
+    }
+
+    function addTask(){
+      const text=document.getElementById('taskInput').value.trim();
+      const hour=parseInt(document.getElementById('taskHour').value);
+      const minute=parseInt(document.getElementById('taskMinute').value);
+      const ampm=document.getElementById('taskAmPm').value;
+      if(!text){alert("Enter a task");return;}
+
+      let deadline=null,displayTime="";
+      if(!isNaN(hour)&&!isNaN(minute)){
+        let h24=hour%12;if(ampm==="PM")h24+=12;
+        deadline=h24*60+minute;
+        displayTime=`${hour}:${String(minute).padStart(2,"0")} ${ampm}`;
+      }
+      tasks.push({text,completed:false,deadline,displayTime,alerted:false});
+      document.getElementById('taskInput').value="";
+      document.getElementById('taskHour').value="";
+      document.getElementById('taskMinute').value="";
+      renderTasks();
+    }
+
+    function toggleComplete(i){tasks[i].completed=!tasks[i].completed;renderTasks();}
+    function editTask(i){
+      const newText=prompt("Edit:",tasks[i].text);if(newText!==null&&newText.trim()){tasks[i].text=newText.trim();renderTasks();}
+    }
+    function deleteTask(i){if(confirm("Delete task?")){tasks.splice(i,1);renderTasks();}}
+    function updateCounter(){const t=tasks.length,c=tasks.filter(x=>x.completed).length;taskCounter.textContent=`Total: ${t} | Completed: ${c}`;}
+    function saveTasks(){localStorage.setItem("tasks",JSON.stringify(tasks));}
+
+    document.getElementById('addTaskBtn').onclick=addTask;
+    document.getElementById('clearTasksBtn').onclick=()=>{if(tasks.length&&confirm("Clear all?")){tasks=[];renderTasks();}};
+    document.getElementById('taskInput').addEventListener("keypress",e=>{if(e.key==="Enter")addTask();});
+
+    setInterval(renderTasks,60000); renderTasks();
+
+    // === Calendar ===
+    let curMonth=new Date().getMonth(),curYear=new Date().getFullYear();
+    function generateCalendar(m,y){
+      const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+      document.getElementById("monthYear").textContent=`${months[m]} ${y}`;
+      const tbl=document.getElementById("calendarTable");tbl.innerHTML="";
+      const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+      const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      let head="<tr>"+weekdays.map(d=>`<th>${d}</th>`).join("")+"</tr>";tbl.innerHTML=head;
+      let date=1;
+      for(let i=0;i<6;i++){let row="<tr>";for(let j=0;j<7;j++){if(i===0&&j<first)row+="<td></td>";else if(date>days)row+="<td></td>";else{const today=new Date();const isToday=date===today.getDate()&&m===today.getMonth()&&y===today.getFullYear();row+=`<td class="${isToday?"today":""}">${date}</td>`;date++;}}row+="</tr>";tbl.innerHTML+=row;}
+    }
+    function prevMonth(){curMonth--;if(curMonth<0){curMonth=11;curYear--;}generateCalendar(curMonth,curYear);}
+    function nextMonth(){curMonth++;if(curMonth>11){curMonth=0;curYear++;}generateCalendar(curMonth,curYear);}
+    generateCalendar(curMonth,curYear);
+  </script>
+</body>
+</html>
+
+</body>
+</html>
